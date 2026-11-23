@@ -4,6 +4,8 @@ import PetTimer from './PetTimer'
 import { todayStr, dateStr } from '../lib/util'
 
 const LABEL = { focus: 'Focus', short: 'Short Break', long: 'Long Break' }
+const SHORT_LABEL = { focus: 'Focus', short: 'Short', long: 'Long' }
+const MAXES = { focus: 120, short: 60, long: 120 }
 const GOAL = 100
 
 export function weekData(sessions) {
@@ -17,65 +19,34 @@ export function weekData(sessions) {
   return { labels, data }
 }
 
-// Inline minute editor shown when a mode button is long-pressed / double-clicked
-function ModeBtn({ m, timer }) {
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState('')
-  const active = timer.mode === m
+// One row in the "Edit times" panel: − [number] + for a single mode
+function DurationRow({ m, timer }) {
   const mins = timer.durations[m]
-
-  function startEdit(e) {
-    e.stopPropagation()
-    if (timer.running) return
-    setDraft(String(mins))
-    setEditing(true)
+  const max = MAXES[m]
+  const set = v => {
+    const n = Math.max(1, Math.min(max, v))
+    timer.setDurations({ ...timer.durations, [m]: n })
   }
-
-  function commit() {
-    const v = parseInt(draft)
-    const max = m === 'short' ? 60 : 120
-    if (v >= 1 && v <= max) {
-      timer.setDurations({ ...timer.durations, [m]: v })
-    }
-    setEditing(false)
-  }
-
-  if (editing) {
-    return (
-      <span className="tmode-edit" style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-        <input
-          autoFocus
-          type="number"
-          min="1"
-          max={m === 'short' ? 60 : 120}
-          value={draft}
-          style={{ width: '3rem', fontSize: '0.85em', padding: '2px 4px', borderRadius: 4,
-                   background: 'var(--s3)', border: '1px solid var(--dim)', color: 'var(--text)', textAlign: 'center' }}
-          onChange={e => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false) }}
-          onClick={e => e.stopPropagation()}
-        />
-        <span style={{ fontSize: '0.75em', color: 'var(--sub)' }}>m</span>
-      </span>
-    )
-  }
-
   return (
-    <button
-      className={`tmode${active ? ' active' : ''}`}
-      onClick={() => timer.setMode(m)}
-      onDoubleClick={startEdit}
-      title={`${m === 'focus' ? 'Focus' : m === 'short' ? 'Short' : 'Long'} · ${mins}m — double-click to change`}
-    >
-      {m === 'focus' ? 'Focus' : m === 'short' ? 'Short' : 'Long'}
-      <span style={{ marginLeft: 4, fontSize: '0.72em', opacity: 0.6 }}>{mins}m</span>
-    </button>
+    <div className="dur-row">
+      <span className="dur-name">{SHORT_LABEL[m]}</span>
+      <div className="dur-stepper">
+        <button type="button" className="dur-btn" aria-label={`Decrease ${SHORT_LABEL[m]}`}
+          disabled={timer.running || mins <= 1} onClick={() => set(mins - 1)}>−</button>
+        <input className="dur-input" type="number" min="1" max={max} value={mins}
+          disabled={timer.running} aria-label={`${SHORT_LABEL[m]} minutes`}
+          onChange={e => set(parseInt(e.target.value) || 1)} />
+        <button type="button" className="dur-btn" aria-label={`Increase ${SHORT_LABEL[m]}`}
+          disabled={timer.running || mins >= max} onClick={() => set(mins + 1)}>+</button>
+      </div>
+      <span className="dur-unit">min</span>
+    </div>
   )
 }
 
 export default function FocusTab({ timer, tasks, sessions, focusTaskId, setFocusTaskId, onDeleteSession, onManualLog, petStage = 'egg', skin = 'bluebird' }) {
   const [manual, setManual] = useState('')
+  const [editing, setEditing] = useState(false)
   const today = sessions.filter(s => s.date === todayStr())
   const mins = today.reduce((a, s) => a + s.minutes, 0)
   const full = today.filter(s => s.completed).length
@@ -86,8 +57,24 @@ export default function FocusTab({ timer, tasks, sessions, focusTaskId, setFocus
     <div className="focus-layout">
       <div className="timer-panel">
         <div className="timer-modes">
-          {['focus', 'short', 'long'].map(m => <ModeBtn key={m} m={m} timer={timer} />)}
+          {['focus', 'short', 'long'].map(m => (
+            <button key={m} className={`tmode${timer.mode === m ? ' active' : ''}`} onClick={() => timer.setMode(m)}>
+              {SHORT_LABEL[m]}<span className="tmode-mins">{timer.durations[m]}m</span>
+            </button>
+          ))}
+          <button className={`tmode tmode-edit-toggle${editing ? ' active' : ''}`}
+            onClick={() => setEditing(e => !e)} title="Change timer lengths" aria-label="Edit timer lengths" aria-pressed={editing}>
+            ⚙
+          </button>
         </div>
+
+        {editing && (
+          <div className="dur-editor" role="group" aria-label="Timer lengths">
+            {['focus', 'short', 'long'].map(m => <DurationRow key={m} m={m} timer={timer} />)}
+            <div className="dur-hint">{timer.running ? 'Pause the timer to change lengths' : 'Saved for next time'}</div>
+          </div>
+        )}
+
         <div className={`timer-stage${timer.running ? ' running' : ''}`}>
           <PetTimer stage={petStage} skin={skin} mode={timer.mode} running={timer.running} secs={timer.secs} total={timer.total} count={timer.count} />
           <div className="timer-display">{String(Math.floor(timer.secs / 60)).padStart(2, '0')}:{String(timer.secs % 60).padStart(2, '0')}</div>
@@ -102,9 +89,6 @@ export default function FocusTab({ timer, tasks, sessions, focusTaskId, setFocus
             {timer.running ? 'Pause' : timer.secs < timer.total ? 'Resume' : 'Start'}
           </button>
           <button className="tbtn" onClick={timer.skip} title="Skip" aria-label="Skip">⏭</button>
-        </div>
-        <div style={{ fontSize: '0.72em', color: 'var(--sub)', textAlign: 'center', marginTop: 2 }}>
-          Double-click a mode to change its duration
         </div>
         <label className="task-link-row chip">
           <select value={focusTaskId || ''} onChange={e => setFocusTaskId(e.target.value || null)}>

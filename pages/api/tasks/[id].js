@@ -69,15 +69,34 @@ export default withAuth(async function handler(req, res) {
         const daysToAdd = saved.repeat_type === 'daily'
           ? saved.repeat_interval
           : saved.repeat_interval * 7
-        const nextDue = advanceDays(saved.due, daysToAdd)
-        const { rows: spawned } = await sql`
-          INSERT INTO tasks (user_id, name, notes, tags, priority, link, due, due_time,
-                             repeat_type, repeat_interval)
-          VALUES (${userId}, ${saved.name}, ${saved.notes || ''}, ${saved.tags || []}::text[],
-                  ${saved.priority}, ${saved.link || ''}, ${nextDue}, ${saved.due_time || null},
-                  ${saved.repeat_type}, ${saved.repeat_interval})
-          RETURNING *`
-        next = dateOnly(spawned[0])
+        // Advance from the due date, but keep stepping forward until the next
+        // occurrence is in the future. This preserves the weekday/interval
+        // alignment while avoiding a backlog of catch-up copies when a task
+        // is completed late. (If the task has no due date, keep it null.)
+        let nextDue = advanceDays(saved.due, daysToAdd)
+        if (nextDue) {
+          const today = new Date().toISOString().slice(0, 10)
+          let guard = 0
+          while (nextDue <= today && guard < 1000) { nextDue = advanceDays(nextDue, daysToAdd); guard++ }
+        }
+        // Don't spawn a duplicate if an unfinished copy for that slot already
+        // exists (e.g. the user un-ticked then re-ticked the same task).
+        const { rows: dupe } = await sql`
+          SELECT id FROM tasks
+          WHERE user_id = ${userId} AND name = ${saved.name}
+            AND repeat_type = ${saved.repeat_type} AND progress < 100
+            AND due IS NOT DISTINCT FROM ${nextDue}
+          LIMIT 1`
+        if (!dupe.length) {
+          const { rows: spawned } = await sql`
+            INSERT INTO tasks (user_id, name, notes, tags, priority, link, due, due_time,
+                               repeat_type, repeat_interval)
+            VALUES (${userId}, ${saved.name}, ${saved.notes || ''}, ${saved.tags || []}::text[],
+                    ${saved.priority}, ${saved.link || ''}, ${nextDue}, ${saved.due_time || null},
+                    ${saved.repeat_type}, ${saved.repeat_interval})
+            RETURNING *`
+          next = dateOnly(spawned[0])
+        }
       }
 
       return res.status(200).json(next ? { ...saved, _next: next } : saved)
