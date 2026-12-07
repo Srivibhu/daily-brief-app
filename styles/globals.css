@@ -974,3 +974,27 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
   width:calc(var(--dw) * var(--scene-s,1) * 1px);height:calc(var(--dh) * var(--scene-s,1) * 1px)}
 .dog-spot:hover{background:rgba(255,214,110,.16)}
 .dog-spot:focus-visible{outline:3px solid #ffd05c;outline-offset:2px}
+
+/* ── Pomodoro duration editor + mode minute labels ───────────────────────── */
+.tmode-mins{margin-left:5px;font-size:.72em;opacity:.65}
+.tab-focus .tmode-edit-toggle{padding:5px 11px;font-size:15px;line-height:1}
+.tab-focus .tmode-edit-toggle.active{background:var(--leaf);color:#fff;border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--leaf-d)}
+.dur-editor{display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px;margin:2px auto 0;padding:12px 14px;background:var(--parch);border:2px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink)}
+.dur-row{display:flex;align-items:center;gap:10px;font-family:var(--pixel);font-size:14px;color:var(--text)}
+.dur-name{flex:1}
+.dur-stepper{display:inline-flex;align-items:center;gap:6px}
+.dur-btn{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--pixel);font-size:16px;line-height:1;color:var(--text);background:var(--parch-2);border:2px solid var(--ink);border-radius:5px;box-shadow:0 2px 0 var(--ink);cursor:pointer;padding:0}
+.dur-btn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
+.dur-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:0 2px 0 var(--ink)}
+.dur-input{width:46px;text-align:center;font-family:var(--pixel);font-size:14px;color:var(--text);background:var(--s1);border:2px solid var(--ink);border-radius:5px;padding:3px 0;-moz-appearance:textfield}
+.dur-input::-webkit-outer-spin-button,.dur-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dur-input:disabled{opacity:.5}
+.dur-unit{font-family:var(--pixel);font-size:12px;color:var(--sub);width:24px}
+.dur-hint{font-family:var(--sans);font-size:11px;color:var(--sub);text-align:center;margin-top:2px}
+
+/* ── Repeat badge on task cards ──────────────────────────────────────────── */
+.card-top-right{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.card-repeat{display:inline-flex;align-items:center;gap:3px;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.2px;color:#fff;background:var(--leaf);border:1.5px solid var(--ink);border-radius:4px;padding:1px 5px;white-space:nowrap}
+
+/* ── Analytics: week header row ──────────────────────────────────────────── */
+.panel .bar-row.bar-head{color:var(--sub);font-size:11px;margin-bottom:6px;font-family:var(--sans);font-weight:600}
