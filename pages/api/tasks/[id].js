@@ -108,6 +108,13 @@ export default withAuth(async function handler(req, res) {
 
   if (req.method === 'DELETE') {
     try {
+      // App is source of truth: remove the linked Google Calendar event too (best-effort)
+      if (existing.google_event_id) {
+        try {
+          const { calFetch } = await import('../../../lib/googlecal')
+          await calFetch(userId, 'DELETE', `/calendars/primary/events/${encodeURIComponent(existing.google_event_id)}`)
+        } catch {}
+      }
       await sql`DELETE FROM tasks WHERE id = ${id} AND user_id = ${userId}`
       return res.status(204).end()
     } catch (error) {
