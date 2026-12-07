@@ -30,10 +30,12 @@ export default function AnalyticsTab({ tasks, sessions, activity = {} }) {
   const days = new Set(sessions.map(s => s.date)).size
   const recent = tasks.filter(t => t.progress === 100).sort((a, b) => (b.completed_at || '').localeCompare(a.completed_at || '')).slice(0, 10)
 
+  // "Added" counts tasks created this week; "Completed" counts tasks finished
+  // this week (which may have been added earlier), so the two can differ.
   const stats = [
-    ['Tasks this week', tw.scheduled], ['Completed this week', tw.completed, 'var(--green)'],
+    ['Added this week', tw.scheduled], ['Completed this week', tw.completed, 'var(--green)'],
     ['Completion rate', tw.scheduled ? Math.round(tw.completed / tw.scheduled * 100) + '%' : '—'],
-    ['vs last week', pct === null ? '—' : `${pct > 0 ? '+' : ''}${pct}%`, pct === null ? undefined : pct >= 0 ? 'var(--green)' : 'var(--red)'],
+    ['Completed vs last week', pct === null ? '—' : `${pct > 0 ? '+' : ''}${pct}%`, pct === null ? undefined : pct >= 0 ? 'var(--green)' : 'var(--red)'],
     ['Total focus (90d)', fmtMins(total), 'var(--green)'], ['Focus days', days], ['Avg focus / day', days ? fmtMins(Math.round(total / days)) : '—'], ['All tasks', tasks.length],
   ]
   return (
@@ -45,8 +47,15 @@ export default function AnalyticsTab({ tasks, sessions, activity = {} }) {
       <div className="art-label">Last 4 weeks · {cells.filter(c => c.c > 0).length} active days</div>
       <div className="activity-grid wide">{cells.map(c => <div key={c.k} className={`act-cell act-${c.l}`} title={`${c.k}: ${c.c}`} />)}</div>
       <section className="panel">
-      <div className="panel-label">Weekly tasks <span className="legend"><i style={{ background: 'var(--wood)' }} />scheduled <i style={{ background: 'var(--leaf)' }} />completed</span></div>
+      <div className="panel-label">Tasks by week <span className="legend"><i style={{ background: 'var(--wood)' }} />added <i style={{ background: 'var(--leaf)' }} />completed</span></div>
       {!weeks.length && <div className="empty">No task history yet</div>}
+      {weeks.length > 0 && (
+        <div className="bar-row bar-head" aria-hidden="true">
+          <div style={{ width: 62 }} />
+          <div style={{ flex: 1 }} />
+          <div style={{ width: 52, textAlign: 'right' }}>done / added</div>
+        </div>
+      )}
       {[...weeks].reverse().map(w => (
         <div className="bar-row" key={w.key}>
           <div style={{ width: 62, textAlign: 'right' }}>W{w.week} '{String(w.year).slice(2)}</div>
@@ -54,7 +63,7 @@ export default function AnalyticsTab({ tasks, sessions, activity = {} }) {
             <div className="bar-track"><div className="bar-fill" style={{ width: (w.scheduled / max * 100) + '%', background: 'var(--wood)' }} /></div>
             <div className="bar-track"><div className="bar-fill" style={{ width: (w.completed / max * 100) + '%', background: 'var(--leaf)' }} /></div>
           </div>
-          <div style={{ width: 44 }}>{w.completed}/{w.scheduled}</div>
+          <div style={{ width: 52, textAlign: 'right' }}><span style={{ color: 'var(--green)' }}>{w.completed}</span> / {w.scheduled}</div>
         </div>
       ))}
       </section>
