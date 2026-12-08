@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../lib/util'
 
 // Change username and/or password. Both need the current password.
-export default function AccountModal({ user, onSaved, onClose, onExport, onSignOut, onReplayIntro }) {
+export default function AccountModal({ user, onSaved, onClose, onExport, onSignOut, onReplayIntro, calendarConnected, onCalendarChange }) {
   const [username, setUsername] = useState(user?.username || '')
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -46,6 +46,16 @@ export default function AccountModal({ user, onSaved, onClose, onExport, onSignO
       }
     } catch { setDeleteMsg('Network error.') }
     setBusy(false)
+  }
+
+  const [calBusy, setCalBusy] = useState(false)
+  async function disconnectCal() {
+    setCalBusy(true)
+    try {
+      const d = await api('/api/calendar/disconnect', { method: 'POST' })
+      if (d?.ok) onCalendarChange?.(false)
+    } catch {}
+    setCalBusy(false)
   }
 
   async function save(e) {
@@ -116,6 +126,23 @@ export default function AccountModal({ user, onSaved, onClose, onExport, onSignO
             {onSignOut && <button type="button" className="link-btn danger" onClick={onSignOut}>Sign out</button>}
           </div>
         )}
+
+        <div className="acct-group">Google Calendar</div>
+        <div className="acct-field acct-calendar">
+          {calendarConnected ? (
+            <>
+              <small>Connected. Tasks with a due date sync to your calendar, and your events show in the Calendar tab.</small>
+              <button type="button" className="link-btn danger" disabled={calBusy} onClick={disconnectCal}>
+                {calBusy ? 'Disconnecting…' : 'Disconnect Google Calendar'}
+              </button>
+            </>
+          ) : (
+            <>
+              <small>See your Google Calendar events alongside tasks, and push tasks with due dates onto your calendar.</small>
+              <a className="btn cal-connect-btn" href="/api/calendar/connect">Connect Google Calendar</a>
+            </>
+          )}
+        </div>
 
         <div className="acct-danger-zone">
           {!deletingAccount ? (

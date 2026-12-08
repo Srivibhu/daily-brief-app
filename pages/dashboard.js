@@ -52,6 +52,8 @@ export default function Dashboard() {
   const [doneOpen, setDoneOpen] = useState(false)
   const [showTags, setShowTags] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
+  const [events, setEvents] = useState([])
+  const [calConnected, setCalConnected] = useState(false)
   const [focusTaskId, setFocusTaskId] = useState(null)
   const [today, setToday] = useState(todayStr())
   const [adding, setAdding] = useState(false)
@@ -87,6 +89,7 @@ export default function Dashboard() {
     if (Array.isArray(tg)) setTags(tg)
     if (Array.isArray(f)) setSessions(f)
     if (Array.isArray(a)) setActivity(Object.fromEntries(a.map(r => [r.date, r.count])))
+    loadCalendar()
     if (pet && !pet.error) {
       setPetData(pet)
       try {
@@ -100,6 +103,56 @@ export default function Dashboard() {
       setPetData({ totalMinutes: 0, tasksDone: 0 })
     }
   }
+
+  // ── Google Calendar ───────────────────────────────────────────
+  const tzName = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return 'America/New_York' } }
+  async function loadCalendar() {
+    const d = await api('/api/calendar/events').catch(() => null)
+    if (d && d.connected) { setCalConnected(true); setEvents(Array.isArray(d.events) ? d.events : []) }
+    else { setCalConnected(false); setEvents([]); if (d && d.needsReconnect) alertBar('Google Calendar needs reconnecting — reconnect it in Account.') }
+  }
+  async function syncCalendar() {
+    const d = await api('/api/calendar/sync', { method: 'POST', body: { tz: tzName() } }).catch(() => null)
+    if (d && d.needsReconnect) return alertBar('Google Calendar needs reconnecting — reconnect it in Account.')
+    const t = await api('/api/tasks').catch(() => null)
+    if (Array.isArray(t)) setTasks(t)
+    await loadCalendar()
+    const n = d ? (d.created || 0) + (d.updated || 0) : 0
+    if (n) alertBar(`Synced ${n} task${n !== 1 ? 's' : ''} to Calendar.`)
+  }
+  async function createEvent(payload) {
+    const d = await api('/api/calendar/events', { method: 'POST', body: { ...payload, tz: tzName() } }).catch(() => null)
+    if (d && d.event) { setEvents(es => [...es, d.event]); return d.event }
+    if (d && d.needsReconnect) alertBar('Google Calendar needs reconnecting — reconnect it in Account.')
+    return null
+  }
+  async function updateEvent(id, patch) {
+    const d = await api(`/api/calendar/event/${id}`, { method: 'PATCH', body: { ...patch, tz: tzName() } }).catch(() => null)
+    if (d && d.event) setEvents(es => es.map(e => (e.id === id ? d.event : e)))
+    return d && d.event
+  }
+  async function deleteEvent(id) {
+    setEvents(es => es.filter(e => e.id !== id))
+    await api(`/api/calendar/event/${id}`, { method: 'DELETE' }).catch(() => {})
+  }
+  async function convertEventToTask(eventId) {
+    const d = await api('/api/calendar/to-task', { method: 'POST', body: { eventId } }).catch(() => null)
+    if (d && d.task) {
+      setTasks(ts => (ts.some(x => x.id === d.task.id) ? ts : [d.task, ...ts]))
+      setEvents(es => es.map(e => (e.id === eventId ? { ...e, taskId: d.task.id } : e)))
+      alertBar(d.existed ? 'Already a task.' : 'Added as a task.')
+    }
+  }
+  // Feedback after returning from the Google consent screen
+  useEffect(() => {
+    const c = router.query.calendar
+    if (!c) return
+    const msgs = { connected: 'Google Calendar connected.', denied: 'Calendar connection cancelled.', failed: 'Calendar connection failed — try again.', norefresh: 'Allow calendar access to finish connecting.', badstate: 'Connection expired — try again.', config: 'Google is not configured on the server.' }
+    if (msgs[c]) alertBar(msgs[c])
+    if (c === 'connected') { setCalConnected(true); loadCalendar() }
+    const { calendar, ...rest } = router.query
+    router.replace({ pathname: router.pathname, query: rest }, undefined, { shallow: true })
+  }, [router.query.calendar]) // eslint-disable-line
 
   // Date rollover
   useEffect(() => {
@@ -418,7 +471,9 @@ export default function Dashboard() {
         <FocusTab timer={timer} tasks={tasks} sessions={sessions} focusTaskId={focusTaskId} setFocusTaskId={setFocusTaskId}
           onDeleteSession={deleteSession} onManualLog={manualLog} petStage={pet.stage.key} skin={skin} />
       )}
-      {k === 'calendar' && <CalendarTab tasks={tasks} tags={tags} />}
+      {k === 'calendar' && <CalendarTab tasks={tasks} tags={tags} events={events} calConnected={calConnected}
+        onCreateEvent={createEvent} onUpdateEvent={updateEvent} onDeleteEvent={deleteEvent}
+        onConvertToTask={convertEventToTask} onSync={syncCalendar} />}
       {k === 'analytics' && <AnalyticsTab tasks={tasks} sessions={sessions} activity={activity} />}
     </section>
   )
@@ -482,7 +537,8 @@ export default function Dashboard() {
         onProgress={setProgress} onUpdate={updateTask} onDelete={deleteTask} />}
       {showAccount && <AccountModal user={user} onSaved={u => setUser(x => ({ ...x, ...u }))} onClose={() => setShowAccount(false)}
         onExport={exportData} onSignOut={logout}
-        onReplayIntro={() => { setShowAccount(false); replayIntro() }} />}
+        onReplayIntro={() => { setShowAccount(false); replayIntro() }}
+        calendarConnected={calConnected} onCalendarChange={v => { setCalConnected(v); if (!v) setEvents([]) }} />}
       {showPet && <PetPanel key={String(showPet)} pet={pet} petData={petData} name={petName} skin={skin} onName={namePet} onBuy={buySkin} onWear={wearSkin}
         hatched={showPet === 'hatched'} initialTab={showPet === 'shop' ? 'shop' : showPet === 'stages' ? 'stages' : 'bird'}
         preview={petPreview} onPreview={setPetPreview} onClose={() => setShowPet(false)} />}
