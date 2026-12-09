@@ -119,6 +119,7 @@ export default function Dashboard() {
     await loadCalendar()
     const n = d ? (d.created || 0) + (d.updated || 0) : 0
     if (n) alertBar(`Synced ${n} task${n !== 1 ? 's' : ''} to Calendar.`)
+    else if (d && d.connected) alertBar('Calendar up to date.')
   }
   async function createEvent(payload) {
     const d = await api('/api/calendar/events', { method: 'POST', body: { ...payload, tz: tzName() } }).catch(() => null)

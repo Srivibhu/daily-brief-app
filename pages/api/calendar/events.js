@@ -15,7 +15,7 @@ export default withAuth(async function handler(req, res) {
       const q = new URLSearchParams({ timeMin, timeMax, singleEvents: 'true', orderBy: 'startTime', maxResults: '2500' })
       const data = await calFetch(userId, 'GET', `/calendars/primary/events?${q}`)
       const events = (data.items || [])
-        .filter(ev => ev.status !== 'cancelled')
+        .filter(ev => ev.status !== 'cancelled' && ev.eventType !== 'workingLocation')
         .map(normalizeEvent)
       // Mark which events are linked to a task in this app
       const { rows } = await sql`SELECT id, google_event_id FROM tasks WHERE user_id = ${userId} AND google_event_id IS NOT NULL`
