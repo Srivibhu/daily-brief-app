@@ -750,7 +750,9 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
 .w-ico{display:block;image-rendering:pixelated}
 .wallet.big{font-size:20px;gap:16px}.wallet.big .w-ico{width:24px;height:15px}
 .shop-sheet{width:640px;max-height:min(86vh,760px);overflow-y:auto}
-.shop-wallet{display:flex;gap:16px;align-items:center;padding:10px 12px;background:var(--parch-2);border:2px solid var(--ink);border-radius:8px;margin-bottom:14px}
+.shop-wallet{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:10px 12px;background:var(--parch-2);border:2px solid var(--ink);border-radius:8px;margin-bottom:14px}
+.shop-wallet small{font-size:12px;color:var(--sub)}
+.shop-wallet .w-ico{vertical-align:-2px}
 .shop-wallet p{font-family:var(--body);font-size:12px;color:var(--text);line-height:1.45;margin:0}
 .shop-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
 .shop-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;background:var(--parch);border:2px solid var(--ink);border-radius:8px;box-shadow:none}
@@ -1116,3 +1118,21 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
 /* ── Headings that sit on the art get a small wooden sign instead of a heavy text outline ── */
 .hello h1,.board-title,.tab-calendar .cal-title,.art-label{display:inline-block;background:var(--wood);color:#fbf1d6;border:2px solid var(--ink);border-radius:var(--r-2);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.18),var(--lift-1);text-shadow:none;padding:4px 14px 5px}
+
+/* ── Shop v2: tabs, scene previews, the calm toggle ── */
+.shop-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.shop-tab{font-family:var(--pixel);font-size:14px;font-weight:700;color:var(--text);background:var(--parch);border:2px solid var(--ink);border-radius:var(--r-1);padding:4px 12px;cursor:pointer}
+.shop-tab.on{background:var(--btn);color:#fff;box-shadow:inset 0 -3px 0 var(--btn-d)}
+.shop-decor{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
+.shop-prev{width:100%;aspect-ratio:3/2;height:auto;display:block;border:2px solid var(--ink);border-radius:var(--r-1);background:var(--parch-2);image-rendering:pixelated}
+.shop-blurb{font-size:12px;line-height:1.4;color:var(--sub);text-align:center;margin:0;flex:1}
+.shop-when{font-family:var(--pixel);font-size:12px;font-weight:400;color:var(--sub)}
+.shop-gilt{display:flex;align-items:center;justify-content:center;background:var(--parch);border:3px solid #c9a23a;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px #e8c96a}
+.shop-gilt span{font-family:var(--pixel);font-size:16px;color:var(--text)}
+.shop-calm{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--text);cursor:pointer}
+.shop-calm input{width:16px;height:16px;accent-color:var(--leaf)}
+
+/* Gilded panels (a shop item): gold trim on the quest panels, the hotbar and the sheets */
+[data-trim="gilt"] .qlog,[data-trim="gilt"] .panel,[data-trim="gilt"] .modal,[data-trim="gilt"] .done-list{border-color:#7a5a14;box-shadow:var(--lift-1),inset 0 0 0 2px #e8c96a}
+[data-trim="gilt"] .hotbar{border-color:#7a5a14;box-shadow:var(--lift-2),inset 0 0 0 2px #e8c96a}
+[data-trim="gilt"] .qlog-head{box-shadow:inset 0 -2px 0 #e8c96a}

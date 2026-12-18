@@ -17,7 +17,7 @@ export function PetPortrait({ stage, mood, scale = 6, skin = 'bluebird', pose = 
 const fmtH = h => h < 10 ? h.toFixed(1) : Math.round(h)
 
 // The pet panel, opened by clicking the bird (in the scene or the hotbar): the bird, its stages, the shop.
-export default function PetPanel({ pet, petData, name, skin = 'bluebird', onName, onBuy, onWear, hatched, preview, onPreview, initialTab = 'bird', onClose }) {
+export default function PetPanel({ pet, petData, name, skin = 'bluebird', onName, onBuy, onWear, calm = false, onCalm, hatched, preview, onPreview, initialTab = 'bird', onClose }) {
   const [tab, setTab] = useState(initialTab)
   const [draft, setDraft] = useState(name || '')
   const input = useRef(null)
@@ -93,7 +93,7 @@ export default function PetPanel({ pet, petData, name, skin = 'bluebird', onName
           <small className="stage-note">Tap a stage to preview it in the scene (only on this device). {preview !== null && <button type="button" className="link-btn" onClick={() => onPreview(null)}>Back to real stage</button>}</small>
         </>}
 
-        {tab === 'shop' && <ShopBody pet={pet} petData={petData} onBuy={onBuy} onWear={onWear} />}
+        {tab === 'shop' && <ShopBody pet={pet} petData={petData} onBuy={onBuy} onWear={onWear} calm={calm} onCalm={onCalm} />}
       </div>
     </div>
   )

@@ -1,7 +1,6 @@
 import PixelIcon from './PixelIcon'
 import { PearlIcon } from './Wallet'
 import { statusOf, urgencyInfo, stripHtml, PRIORITY_LABELS, safeHref } from '../lib/util'
-import { TASKS_PER_PEARL } from '../lib/shop'
 
 // Short label for a repeating task, e.g. "Daily", "Every 2 days", "Weekly", "Every 3 wk"
 function repeatLabel(t) {
@@ -62,7 +61,7 @@ export default function TaskCard({ task: t, variant = 'row', onOpen, onProgress,
         )}
       </div>
 
-      {done && <span className="qpearl" aria-hidden="true"><PearlIcon />+1/{TASKS_PER_PEARL}</span>}
+      {done && t._pop && <span className="qpearl" aria-hidden="true"><PearlIcon />{t._pop}</span>}
     </Tag>
   )
 }

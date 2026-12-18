@@ -17,6 +17,8 @@ import { computePet, setPetState, petReact, MOODS } from '../lib/pet'
 import { useTheme, setTheme } from '../lib/theme'
 import { markIntroSeen, REPLAY_FROM, PANELS } from '../lib/intro'
 import { setScenePan } from '../components/SceneBackdrop'
+import { setDecor } from '../lib/decor'
+import { TASKS_PER_PEARL } from '../lib/shop'
 import { useTimer } from '../lib/useTimer'
 import { useReminders } from '../lib/useReminders'
 import { api, todayStr, statusOf, urgencyInfo, categoryColors, PRIORITY_SORT } from '../lib/util'
@@ -215,6 +217,13 @@ export default function Dashboard() {
   const petTimer = useRef(null)
   const refreshPetSoon = () => { clearTimeout(petTimer.current); petTimer.current = setTimeout(refreshPet, 1200) }
   useEffect(() => { setPetState({ stage: pet.stage.key, mood: pet.mood, skin }) }, [pet.stage.key, pet.mood, skin])
+  // what you've bought for the scene; "calm" holds it all still (this device only)
+  const [calm, setCalmState] = useState(false)
+  useEffect(() => { try { setCalmState(localStorage.getItem('db-calm') === '1') } catch {} }, [])
+  const setCalm = v => { setCalmState(v); try { localStorage.setItem('db-calm', v ? '1' : '0') } catch {} }
+  const decorKey = (petData?.decor || []).join(',')
+  useEffect(() => { setDecor({ owned: petData?.decor || [], calm }) }, [decorKey, calm])
+  useEffect(() => { document.documentElement.dataset.trim = (petData?.decor || []).includes('gilt') ? 'gilt' : '' }, [decorKey])
   useEffect(() => {
     if (authLoading || !tasks.length || pet.real < 2) return
     try { if (!localStorage.getItem('db-pet-hatched')) { localStorage.setItem('db-pet-hatched', '1'); setShowPet('hatched') } } catch {}
@@ -284,6 +293,13 @@ export default function Dashboard() {
       if (data?.id) {
         setTasks(ts => ts.map(t => (t.id === id ? { ...t, completed_at: data.completed_at } : t)))
         if (data._next) setTasks(ts => [data._next, ...ts])
+        const rw = data._reward   // the server decides whether a finished task counts (see lib/ledger.js)
+        if (rw?.credit) {
+          const label = rw.pearls > 0 ? `+${rw.pearls}` : `${rw.progress || TASKS_PER_PEARL}/${TASKS_PER_PEARL}`
+          setTasks(ts => ts.map(t => (t.id === id ? { ...t, _pop: label } : t)))
+          if (rw.pearls > 0) alertBar(rw.pearls > 1 ? `+${rw.pearls} bags of pearls` : '+1 bag of pearls')
+        }
+        if (rw) refreshPetSoon()
       }
     }, delay)
   }
@@ -300,7 +316,7 @@ export default function Dashboard() {
 
   function keepBriefly(id) {
     setLeaving(s => new Set(s).add(id))
-    setTimeout(() => setLeaving(s => { const n = new Set(s); n.delete(id); return n }), 900)
+    setTimeout(() => setLeaving(s => { const n = new Set(s); n.delete(id); return n }), 1500)
   }
 
   async function addTask(q) {
@@ -327,7 +343,12 @@ export default function Dashboard() {
     const body = { date: todayStr(), minutes: mins, completed, manual, task_name: task ? task.name : null,
       time_of_day: new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) }
     const data = await api('/api/focus', { method: 'POST', body })
-    if (data?.id) { setSessions(ss => [data, ...ss]); recordActivity() }
+    if (data?.id) {
+      const { _reward: rw, ...session } = data
+      setSessions(ss => [session, ...ss]); recordActivity()
+      if (rw?.lilies) alertBar(`+${rw.lilies} water lily`)
+      else if (completed && rw?.why === 'cap') alertBar('Daily lily limit reached. This session still counts in your stats.')
+    }
     if (completed) petReact('focus')
     refreshPetSoon()
   }
@@ -441,7 +462,7 @@ export default function Dashboard() {
       <div className="board-head">
         <div className="board-title-row">
           <h2 className="board-title">Tasks</h2>
-          {petData && <PearlMeter done={petData.tasksDone || 0} />}
+          {petData && <PearlMeter done={petData.taskCredits || 0} />}
         </div>
         <div className="chips">
           <label className="chip">
@@ -554,7 +575,7 @@ export default function Dashboard() {
         calendarConnected={calConnected} onCalendarChange={v => { setCalConnected(v); if (!v) setEvents([]) }} />}
       {showPet && <PetPanel key={String(showPet)} pet={pet} petData={petData} name={petName} skin={skin} onName={namePet} onBuy={buySkin} onWear={wearSkin}
         hatched={showPet === 'hatched'} initialTab={showPet === 'shop' ? 'shop' : showPet === 'stages' ? 'stages' : 'bird'}
-        preview={petPreview} onPreview={setPetPreview} onClose={() => setShowPet(false)} />}
+        preview={petPreview} onPreview={setPetPreview} calm={calm} onCalm={setCalm} onClose={() => setShowPet(false)} />}
       {showTags && <TagModal tags={tags} setTags={updater => {
         // Intercept tag updates: when a tag is renamed, also update task tag name strings
         setTags(prev => {

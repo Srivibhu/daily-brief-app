@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTheme } from '../lib/theme'
 import { createCritters, pxRect, pxEllipse, snap, P, DOG_UP } from '../lib/critters'
 import { createPet } from '../lib/pet'
+import { createDecor } from '../lib/decor'
 
 // The illustrated cliffside behind every page (public/scene/*.webp, one layout for day and night),
 // plus a small canvas layer, drawn at the art's own pixel size, that animates only the live parts.
@@ -121,6 +122,7 @@ export default function SceneBackdrop() {
     const stars = Array.from({ length: 26 }, () => ({ x: SCENE.sky.x0 + R() * (SCENE.sky.x1 - SCENE.sky.x0), y: 8 + R() * (SCENE.sky.y1 - 30), ph: Math.floor(R() * 60) }))
     const winPh = SCENE.windows.map(() => R() * 50)
     const critters = createCritters()
+    const decor = createDecor()
     const pet = createPet()
     let f = 0, raf = 0, last = 0, alive = true
 
@@ -128,7 +130,7 @@ export default function SceneBackdrop() {
       const dark = themeRef.current === 'dark'
       ctx.clearRect(0, 0, SCENE.w, SCENE.h)
       const img = dark ? nightImg.current : dayImg.current
-      if (reduced) { critters.draw(ctx, 0, dark, img, true); pet.draw(ctx, 0, dark, img, true); drawHighlight(0, true); return }
+      if (reduced) { decor.draw(ctx, 0, dark, true); critters.draw(ctx, 0, dark, img, true); pet.draw(ctx, 0, dark, img, true); drawHighlight(0, true); return }
 
       // falling water: soft light streaks sliding down each fall
       for (const st of streaks) {
@@ -153,7 +155,8 @@ export default function SceneBackdrop() {
         pxEllipse(ctx, SCENE.pool.cx, SCENE.pool.cy + 6, 100 + t * 170, 10 + t * 26)
       }
 
-      // dog, frogs, rabbits, birds
+      // what you've bought (sky, water, garden), then the dog, frogs, rabbits and birds on top
+      decor.draw(ctx, f, dark, false)
       critters.draw(ctx, f, dark, img, false)
 
       // the egg (or the bird it became)
