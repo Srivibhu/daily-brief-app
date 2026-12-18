@@ -1,5 +1,6 @@
 import { OAuth2Client } from 'google-auth-library'
 import { sql } from '../../../lib/db'
+import { ensureSchema } from '../../../lib/schema'
 import { signToken, setSessionCookie } from '../../../lib/auth'
 import { rateLimit, limited, clientIp } from '../../../lib/security'
 
@@ -41,9 +42,7 @@ export default async function handler(req, res) {
   const { sub: googleId, email, name, given_name } = payload
   if (!googleId || !email) return res.redirect(302, '/login?error=google_missing_fields')
 
-  // Lazy migrations
-  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id TEXT UNIQUE`
-  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT`
+  await ensureSchema() // google_id / email columns come from the migration runner
 
   // Look up by google_id first, then email (links existing password accounts)
   let { rows } = await sql`SELECT id, username FROM users WHERE google_id = ${googleId} LIMIT 1`

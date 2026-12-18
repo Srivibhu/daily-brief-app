@@ -7,8 +7,15 @@ export default withAuth(async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
+      // Only the columns the app uses (no user id, Google etags or sync hashes), and the per-day progress
+      // history is dropped for tasks finished over two months ago. The board loads this on every visit
+      // and after every calendar sync, so it stays small as the list grows.
       const { rows } = await sql`
-        SELECT * FROM tasks WHERE user_id = ${userId} ORDER BY created_at DESC`
+        SELECT id, name, notes, progress, tags, priority, link, due, due_time,
+               CASE WHEN progress = 100 AND completed_at < CURRENT_DATE - 60 THEN '[]'::jsonb ELSE history END AS history,
+               created_at, completed_at, repeat_type, repeat_interval, google_event_id, from_google
+        FROM tasks WHERE user_id = ${userId}
+        ORDER BY created_at DESC LIMIT 5000`
       return res.status(200).json(rows.map(dateOnly))
     } catch (error) {
       console.error(error)

@@ -1,3 +1,9 @@
+-- NOTE: this file is a historical snapshot of the original schema and is NOT applied by the app.
+-- The live schema is defined by the migrations in lib/schema.js, which run automatically (once each,
+-- recorded in the schema_migrations table) on the first request after a deploy. Edit that file, not this one.
+-- Tables added since this snapshot: ledger (currency balances), schema_migrations, google_tokens,
+-- plus columns on users/tags/tasks/pets (see lib/schema.js).
+
 -- Daily Brief App — Supabase Schema
 -- Run this in your Supabase SQL Editor (Dashboard > SQL Editor > New query)
 

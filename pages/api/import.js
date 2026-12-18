@@ -7,11 +7,10 @@ import { sql } from '../../lib/db'
 export default withAuth(async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
   const userId = req.userId
-  const { tasks = [], tags = [], focus_sessions = [], daily_activity = [], pet } = req.body || {}
+  const { tasks = [], tags = [], focus_sessions = [], daily_activity = [] } = req.body || {}
 
   try {
     // ── Tags first (tasks reference tag names) ────────────────────────────────
-    await sql`ALTER TABLE tags ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 999`
     const tagMap = {} // old name → inserted/existing name (same in this impl)
     for (const tag of tags) {
       const { rows } = await sql`
@@ -56,17 +55,7 @@ export default withAuth(async function handler(req, res) {
         ON CONFLICT (user_id, date) DO UPDATE SET count = daily_activity.count + EXCLUDED.count`
     }
 
-    // ── Pet ───────────────────────────────────────────────────────────────────
-    if (pet) {
-      await sql`
-        UPDATE pets SET
-          name = COALESCE(${pet.name || null}, name),
-          total_minutes = total_minutes + ${pet.total_minutes || 0},
-          tasks_done = tasks_done + ${pet.tasks_done || 0},
-          skin = COALESCE(${pet.skin || null}, skin),
-          owned_skins = COALESCE(${JSON.stringify(pet.owned_skins || [])}, owned_skins)
-        WHERE user_id = ${userId}`
-    }
+    // (the pet and its lilies/pearls are never imported: they come from the server's ledger)
 
     return res.status(200).json({
       ok: true,
