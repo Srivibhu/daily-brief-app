@@ -1,3 +1,5 @@
+import { TASKS_PER_PEARL } from '../lib/shop'
+
 // Water lilies and pearl bags, drawn as tiny pixel icons with their counts
 const LILY = ['..#..#..', '.##.###.', '########', '###..###', '.######.']
 const PEARL = ['..###...', '.#..##..', '#.#..##.', '#....##.', '.#####..']
@@ -16,6 +18,18 @@ export default function Wallet({ lilies = 0, pearls = 0, className = '' }) {
     <span className={`wallet ${className}`} aria-label={`${lilies} water lilies, ${pearls} bags of pearls`}>
       <span className="w-item"><LilyIcon />{lilies}</span>
       <span className="w-item"><PearlIcon />{pearls}</span>
+    </span>
+  )
+}
+
+// Pips toward the next bag of pearls: every few finished tasks fill it
+export function PearlMeter({ done = 0 }) {
+  const n = done % TASKS_PER_PEARL
+  return (
+    <span className="pearl-meter" role="img" aria-label={`${n} of ${TASKS_PER_PEARL} finished tasks toward the next bag of pearls`}
+      title={`${n} of ${TASKS_PER_PEARL} finished tasks toward the next bag of pearls`}>
+      <PearlIcon />
+      {Array.from({ length: TASKS_PER_PEARL }, (_, i) => <i key={i} className={i < n ? 'on' : ''} />)}
     </span>
   )
 }

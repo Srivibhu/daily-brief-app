@@ -1,3 +1,4 @@
+import PixelIcon from './PixelIcon'
 import { useEffect, useRef, useState } from 'react'
 import { MiniLine } from './charts'
 import { statusOf, sanitizeHtml, dateStr, PRIORITY_LABELS, safeHref } from '../lib/util'
@@ -134,7 +135,7 @@ export default function TaskDetail({ task: t, tags, onClose, onProgress, onUpdat
           <dd>
             <input className="field-input grow" type="url" placeholder="https://…" defaultValue={t.link || ''} aria-label="Link"
               onChange={e => onUpdate(t.id, { link: e.target.value }, 700)} />
-            {safeHref(t.link) && <a className="link-btn" href={safeHref(t.link)} target="_blank" rel="noopener noreferrer">Open ↗</a>}
+            {safeHref(t.link) && <a className="link-btn" href={safeHref(t.link)} target="_blank" rel="noopener noreferrer">Open <PixelIcon name="ext" size={9} /></a>}
           </dd>
         </dl>
 

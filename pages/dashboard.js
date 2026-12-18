@@ -7,6 +7,7 @@ import CalendarTab from '../components/CalendarTab'
 import AnalyticsTab from '../components/AnalyticsTab'
 import AddTaskSheet from '../components/AddTaskSheet'
 import PixelIcon from '../components/PixelIcon'
+import { PearlMeter } from '../components/Wallet'
 import TagModal from '../components/TagModal'
 import AccountModal from '../components/AccountModal'
 import PetPanel, { PetPortrait } from '../components/PetCard'
@@ -18,7 +19,7 @@ import { markIntroSeen, REPLAY_FROM, PANELS } from '../lib/intro'
 import { setScenePan } from '../components/SceneBackdrop'
 import { useTimer } from '../lib/useTimer'
 import { useReminders } from '../lib/useReminders'
-import { api, todayStr, statusOf, urgencyInfo, PRIORITY_SORT } from '../lib/util'
+import { api, todayStr, statusOf, urgencyInfo, categoryColors, PRIORITY_SORT } from '../lib/util'
 
 // categoryOf: first tag wins; falls back to 'Unsorted'
 const categoryOf = t => (t.tags || [])[0] || 'Unsorted'
@@ -49,6 +50,7 @@ export default function Dashboard() {
   const [sort, setSort] = useState('due')
   const [detailId, setDetailId] = useState(null)
   const [expanded, setExpanded] = useState(new Set())
+  const [leaving, setLeaving] = useState(() => new Set())   // just-finished tasks stay on the board for a beat so the pearl pop can play
   const [doneOpen, setDoneOpen] = useState(false)
   const [showTags, setShowTags] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
@@ -292,8 +294,13 @@ export default function Dashboard() {
     const history = [...(t.history || []).filter(h => h.date !== td), { date: td, progress: v }].slice(-14)
     updateTask(id, { progress: v, history })
     recordActivity()
-    if (v === 100 && t.progress < 100) petReact('task')
+    if (v === 100 && t.progress < 100) { petReact('task'); keepBriefly(id) }
     if ((v === 100) !== (t.progress === 100)) refreshPetSoon()
+  }
+
+  function keepBriefly(id) {
+    setLeaving(s => new Set(s).add(id))
+    setTimeout(() => setLeaving(s => { const n = new Set(s); n.delete(id); return n }), 900)
   }
 
   async function addTask(q) {
@@ -365,7 +372,7 @@ export default function Dashboard() {
     if (sort === 'progress') return b.progress - a.progress
     return (b.created_at || '').localeCompare(a.created_at || '')
   }
-  const active = filtered.filter(t => t.progress < 100).sort(sortFn)
+  const active = filtered.filter(t => t.progress < 100 || leaving.has(t.id)).sort(sortFn)
   const done = tasks.filter(t => t.progress === 100).sort((a, b) => (b.completed_at || '').localeCompare(a.completed_at || ''))
 
   // group into category stacks — ordered by the tag list (user's own order), then Unsorted
@@ -373,7 +380,9 @@ export default function Dashboard() {
   active.forEach(t => (byCat[categoryOf(t)] ||= []).push(t))
   const tagOrder = tags.map(g => g.name)
   const catNames = [...tagOrder, ...Object.keys(byCat).filter(n => !tagOrder.includes(n))]
-  const groups = catNames.filter(n => byCat[n]).map(n => ({ name: n, color: (tags.find(g => g.name === n) || {}).color || 'var(--m-soft)', tasks: byCat[n] }))
+  const shownCats = catNames.filter(n => byCat[n])
+  const catColor = categoryColors(shownCats, tags)
+  const groups = shownCats.map(n => ({ name: n, color: catColor[n], tasks: byCat[n] }))
   const toggleExpand = name => setExpanded(s => { const n = new Set(s); n.has(name) ? n.delete(name) : n.add(name); return n })
   const detailTask = detailId && tasks.find(t => t.id === detailId)
 
@@ -413,7 +422,7 @@ export default function Dashboard() {
   const doneBlock = done.length > 0 && (
     <section className="done-section">
       <button className="done-toggle" aria-expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)}>
-        {doneOpen ? '▾' : '▸'} Done <span className="filter-n">{done.length}</span>
+        <PixelIcon name={doneOpen ? 'up' : 'down'} size={10} /> Done <span className="filter-n">{done.length}</span>
       </button>
       {doneOpen && (
         <ul className="done-list">
@@ -430,7 +439,10 @@ export default function Dashboard() {
   )
   const boardHead = (
       <div className="board-head">
-        <h2 className="board-title">Tasks</h2>
+        <div className="board-title-row">
+          <h2 className="board-title">Tasks</h2>
+          {petData && <PearlMeter done={petData.tasksDone || 0} />}
+        </div>
         <div className="chips">
           <label className="chip">
             <span className="sr-only">Show</span>
