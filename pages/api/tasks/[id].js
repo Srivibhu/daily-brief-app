@@ -1,5 +1,6 @@
 import { withAuth } from '../../../lib/auth'
-import { sql, dateOnly } from '../../../lib/db'
+import { sql, withTx, dateOnly } from '../../../lib/db'
+import { rewardTask, clientDay } from '../../../lib/ledger'
 import { cleanLink } from '../../../lib/security'
 
 // Advance a date string by N days
@@ -99,7 +100,14 @@ export default withAuth(async function handler(req, res) {
         }
       }
 
-      return res.status(200).json(next ? { ...saved, _next: next } : saved)
+      // Finishing a task can earn a pearl credit. The server decides (age, once per task, daily cap);
+      // the reply tells the app what happened so it can show it.
+      let reward = null
+      if (!wasComplete && saved.progress === 100) {
+        try { reward = await withTx(c => rewardTask(c, userId, saved, clientDay(req))) }
+        catch (e) { console.error('reward', e) }
+      }
+      return res.status(200).json({ ...saved, ...(next ? { _next: next } : {}), ...(reward ? { _reward: reward } : {}) })
     } catch (error) {
       console.error(error)
       return res.status(500).json({ error: 'Something went wrong' })
