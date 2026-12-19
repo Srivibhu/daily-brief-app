@@ -53,7 +53,7 @@ export default function AnalyticsTab({ tasks, sessions, activity = {} }) {
         <div className="bar-row bar-head" aria-hidden="true">
           <div style={{ width: 62 }} />
           <div style={{ flex: 1 }} />
-          <div style={{ width: 52, textAlign: 'right' }}>done / added</div>
+          <div style={{ width: 68, textAlign: 'right', whiteSpace: 'nowrap' }}>done / added</div>
         </div>
       )}
       {[...weeks].reverse().map(w => (
@@ -63,7 +63,7 @@ export default function AnalyticsTab({ tasks, sessions, activity = {} }) {
             <div className="bar-track"><div className="bar-fill" style={{ width: (w.scheduled / max * 100) + '%', background: 'var(--wood)' }} /></div>
             <div className="bar-track"><div className="bar-fill" style={{ width: (w.completed / max * 100) + '%', background: 'var(--leaf)' }} /></div>
           </div>
-          <div style={{ width: 52, textAlign: 'right' }}><span style={{ color: 'var(--green)' }}>{w.completed}</span> / {w.scheduled}</div>
+          <div style={{ width: 68, textAlign: 'right', whiteSpace: 'nowrap' }}><span style={{ color: 'var(--green)' }}>{w.completed}</span> / {w.scheduled}</div>
         </div>
       ))}
       </section>

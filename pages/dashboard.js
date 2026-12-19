@@ -435,7 +435,6 @@ export default function Dashboard() {
   )
 
   // wide: the first category gets the strip between the egg house and the falls, the rest go right of the falls
-  const nLeft = groups.length > 1 ? Math.max(1, Math.round(groups.length / 3)) : 0
   const sparkId = (introStep != null && PANELS[introStep]?.id === 'quest' && tasks.length)
     ? tasks.filter(t => t.progress < 100).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))[0]?.id
     : null
@@ -486,8 +485,7 @@ export default function Dashboard() {
   )
   const tasksView = wide && !phone ? (
     <>
-      <div className="zone-l">{stacks(groups.slice(0, nLeft))}{doneBlock}</div>
-      <div className="zone-r">{boardHead}{emptyNote}{stacks(groups.slice(nLeft))}</div>
+      <div className="zone-r">{boardHead}{emptyNote}{stacks(groups)}{doneBlock}</div>
     </>
   ) : (
     <>

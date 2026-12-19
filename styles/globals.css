@@ -425,7 +425,7 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
   /* design tokens: two faces (Pixelify for chrome and numbers, Atkinson for what you write), two radii, two lifts */
   --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   --r-1:4px; --r-2:8px;
-  --lift-1:0 4px 0 var(--ink);                                  /* a panel resting on the art */
+  --lift-1:0 10px 28px rgba(0,0,0,.34),0 2px 0 rgba(0,0,0,.3);                                  /* a panel resting on the art */
   --lift-2:0 5px 0 var(--ink),0 10px 24px rgba(0,0,0,.25);      /* something floating above it (hotbar, sheets, toasts) */
   --urg-late:#a3392b; --urg-today:#c98a2c; --pearl:#a9a6c4;
 }
@@ -454,7 +454,7 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
 .qlog{--cat:var(--leaf);background:var(--parch);border:2px solid var(--ink);border-radius:var(--r-2);box-shadow:var(--lift-1);overflow:hidden;text-shadow:none}
 .qlog-head{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:2px solid var(--ink);background:color-mix(in srgb,var(--parch-2) 66%,var(--cat) 34%)}
 .qlog-flag{flex:0 0 12px;height:12px;background:var(--cat);border:2px solid var(--ink);border-radius:2px}
-.qlog-head h3{flex:1;min-width:0;font-family:var(--pixel);font-size:20px;font-weight:700;line-height:1.1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qlog-head h3{flex:1;min-width:0;font-family:var(--body);font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.15;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qlog-count{font-family:var(--pixel);font-size:14px;line-height:1;color:var(--text);background:var(--parch);border:2px solid var(--ink);border-radius:var(--r-1);padding:2px 7px}
 
 .qnext,.qrow{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:10px;cursor:pointer;list-style:none;text-shadow:none}
@@ -471,7 +471,7 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
 
 .qmain{min-width:0;display:flex;flex-direction:column;gap:4px}
 .qtitle{font-family:var(--body);font-size:16px;font-weight:400;line-height:1.3;color:var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.qnext .qtitle{font-size:20px;font-weight:700;line-height:1.2;-webkit-line-clamp:3}
+.qnext .qtitle{font-size:17px;font-weight:700;line-height:1.25;-webkit-line-clamp:2}
 .qprio{display:inline-block;width:8px;height:8px;margin-right:6px;border:2px solid var(--ink);border-radius:2px;vertical-align:1px}
 .qprio.p1{background:var(--urg-late)}.qprio.p2{background:var(--urg-today)}
 .qnotes{font-size:14px;line-height:1.4;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -600,7 +600,7 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
 
 /* ══ Focus, Calendar and Stats: small separate panels, the scene shows in the gaps ══ */
 .tabview{}
-.panel{background:var(--parch);border:2px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);padding:14px 16px 16px;text-shadow:none}
+.panel{background:var(--parch);border:2px solid var(--ink);border-radius:8px;box-shadow:var(--lift-1);padding:14px 16px 16px;text-shadow:none}
 .panel+.panel{margin-top:16px}
 .panel-label{font-family:var(--pixel);font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px}
 .art-label{font-family:var(--pixel);font-size:16px;font-weight:700;color:var(--text);text-shadow:var(--outline2);margin:26px 0 10px}
@@ -651,7 +651,7 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
 
 /* Stats: each figure is a small tile; the activity squares sit right on the art */
 .stats-view .figures{gap:12px;margin-bottom:0}
-.stats-view .figure{background:var(--parch);border:2px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);padding:12px 14px;text-shadow:none;gap:8px}
+.stats-view .figure{background:var(--parch);border:2px solid var(--ink);border-radius:8px;box-shadow:var(--lift-1);padding:12px 14px;text-shadow:none;gap:8px}
 .stats-view .figure dd{font-size:28px;letter-spacing:0}
 .stats-view .figure dt{font-size:12px}
 .stats-view .activity-grid.wide{gap:6px;margin-bottom:24px}
@@ -752,7 +752,7 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
 .shop-sheet{width:640px;max-height:min(86vh,760px);overflow-y:auto}
 .shop-wallet{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:10px 12px;background:var(--parch-2);border:2px solid var(--ink);border-radius:8px;margin-bottom:14px}
 .shop-wallet small{font-size:12px;color:var(--sub)}
-.shop-wallet .w-ico{vertical-align:-2px}
+.shop-wallet .w-ico{display:inline-block;vertical-align:-2px;margin-right:2px}
 .shop-wallet p{font-family:var(--body);font-size:12px;color:var(--text);line-height:1.45;margin:0}
 .shop-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
 .shop-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;background:var(--parch);border:2px solid var(--ink);border-radius:8px;box-shadow:none}
@@ -811,8 +811,10 @@ kbd{font-family:var(--pixel);font-size:.9em;padding:0 5px;border:1px solid curre
   .zoned .panel-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;align-items:start}
   .zoned .panel-col .panel+.panel{margin-top:0}
   /* Stats: figure tiles in the strip, everything else right of the falls */
-  .zoned .figures{grid-template-columns:1fr 1fr;gap:10px}
-  .zoned .figure dd{font-size:20px}
+  .zoned .figures{grid-column:4;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:0}
+  .zoned .stats-main{grid-row:3;margin-top:16px}
+  .zoned .figure dd{font-size:22px;white-space:nowrap}
+  .zoned .figure dt{font-size:12px}
   .zoned .stats-main .art-label:first-child{margin-top:0}
 }
 /* HUD cards */
